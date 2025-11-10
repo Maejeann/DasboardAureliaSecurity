@@ -8,7 +8,7 @@ security:
                 users:
                     admin:
                         password: '$2y$13$DC0mZHoOhyZF5.pn5cfGRu2d7Al083E4JG3vET3SzWpKkqPdiPk2W'
-                        roles: ['ROLE_ADMIN', 'ROLE_USER']
+                        roles: ['ROLE_ADMIN']
                     user:
                         password: '$2y$13$DC0mZHoOhyZF5.pn5cfGRu2d7Al083E4JG3vET3SzWpKkqPdiPk2W'
                         roles: ['ROLE_USER']
@@ -24,4 +24,5 @@ security:
             http_basic: ~
 
     access_control:
-        - { path: ^/dashboard, roles: ROLE_USER }
+    
+         - { path: ^/dashboard, roles: ['ROLE_ADMIN','ROLE_USER'] }
