@@ -3,48 +3,41 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: security-php
+    container_name: handsonb-php
     volumes:
       - .:/var/www/html
       - ./public/uploads:/var/www/html/public/uploads
     ports:
-      - "8001:8000"      # host 8001 -> container 8000
+      - "8001:8000"
     depends_on:
       - mysql
 
   mysql:
     image: mysql:8.0
-    container_name: security-mysql
+    container_name: handsonb-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: security_db
-      MYSQL_USER: security_user
-      MYSQL_PASSWORD: security_pass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "3307:3306"      # host 3307 -> container 3306 (avoids host 3306)
+      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: security-phpmyadmin
+    container_name: handsonb-phpmyadmin
     restart: unless-stopped
     environment:
       PMA_HOST: mysql
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
-      - "8081:80"        # host 8081 -> container 80 (avoids host 8080)
+      - "8081:80"
     depends_on:
       - mysql
 
-###> doctrine/doctrine-bundle ###
-  database:
-    ports:
-      - "5432"
-###< doctrine/doctrine-bundle ###
-
-###> symfony/mailer ###
   mailer:
     image: axllent/mailpit
     ports:
@@ -53,7 +46,6 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
-###< symfony/mailer ###
 
 volumes:
   db_data:
