@@ -1,0 +1,108 @@
+{# templates/admin/user_form.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ is_edit ? 'Edit User' : 'Create User' }} - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+    <style>
+        /* reuse same sidebar + button styles as users.html.twig (you can copy from there) */
+        /* Here I’ll just keep the form specific styling: */
+
+        .form-card{
+            background:#fff;
+            border-radius:22px;
+            box-shadow:0 4px 24px rgba(249,168,212,0.12);
+            max-width:520px;
+            margin:40px auto 0 auto;
+            padding:28px 32px 24px 32px;
+        }
+        .form-card h2{
+            margin-top:0;
+            font-family:'Playfair Display',serif;
+            font-size:1.8rem;
+            text-align:center;
+            margin-bottom:18px;
+        }
+        .fs-field{margin-bottom:16px;}
+        .fs-label{
+            display:block;
+            margin-bottom:6px;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+            font-weight:600;
+            color:#d559aa;
+        }
+        .fs-input, .fs-select{
+            width:100%;
+            padding:9px 12px;
+            border-radius:7px;
+            border:1.5px solid #fbeaf5;
+            background:#fff;
+            font-family:'Inter',sans-serif;
+            font-size:15px;
+        }
+        .fs-input:focus,.fs-select:focus{
+            border:2px solid #f9a8d4;
+            outline:none;
+        }
+        .btn-row{
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:18px;
+        }
+        .btn-aurelia{
+            background:linear-gradient(90deg,#F9A8D4 80%,#eec6d7 100%);
+            color:#fff;border:none;border-radius:8px;
+            font-family:'Playfair Display',serif;
+            font-size:15px;font-weight:600;
+            padding:9px 24px;cursor:pointer;
+        }
+        .btn-aurelia:hover{background:linear-gradient(90deg,#db6ea6 80%,#eec6d7 100%);}
+        .btn-cancel{
+            background:#ffe4ef;color:#ea4f8b;
+              text-decoration:none;        /* <-- add this */
+                display:inline-block;   
+        }
+        .btn-cancel:hover{background:#ffd2e7;}
+    </style>
+</head>
+<body>
+{# You can include the same sidebar/header as in users.html.twig if you want.
+   To keep this shorter, I’ll just show the core form content area. #}
+
+<div class="form-card">
+    <h2>{{ is_edit ? 'Edit User' : 'Create User' }}</h2>
+
+    {{ form_start(form) }}
+
+    <div class="fs-field">
+        {{ form_label(form.username, 'Username', {'label_attr': {'class': 'fs-label'}}) }}
+        {{ form_widget(form.username, {'attr': {'class': 'fs-input'}}) }}
+        {{ form_errors(form.username) }}
+    </div>
+
+    <div class="fs-field">
+        {{ form_label(form.role, 'Role', {'label_attr': {'class': 'fs-label'}}) }}
+        {{ form_widget(form.role, {'attr': {'class': 'fs-select'}}) }}
+        {{ form_errors(form.role) }}
+    </div>
+
+    <div class="fs-field">
+        {{ form_label(form.plainPassword, null, {'label_attr': {'class': 'fs-label'}}) }}
+        {{ form_widget(form.plainPassword, {'attr': {'class': 'fs-input'}}) }}
+        {{ form_errors(form.plainPassword) }}
+    </div>
+
+    <div class="btn-row">
+        <a href="{{ path('admin_users_index') }}" class="btn-aurelia btn-cancel">Cancel</a>
+        <button type="submit" class="btn-aurelia">{{ is_edit ? 'Save Changes' : 'Create User' }}</button>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+</body>
+</html>

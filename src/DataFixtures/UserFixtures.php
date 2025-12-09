@@ -26,8 +26,8 @@ class UserFixtures extends Fixture
         $manager->persist($admin);
 
         $user = new User();
-        $user->setUsername('meijin');
-        $user->setRoles(['ROLE_USER']);
+        $user->setUsername('staff');
+        $user->setRoles(['ROLE_STAFF']);
         $hashedPassword = $this->passwordHasher->hashPassword($user, 'meijin');
         $user->setPassword($hashedPassword);
         $manager->persist($user);

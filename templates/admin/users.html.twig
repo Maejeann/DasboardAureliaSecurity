@@ -1,0 +1,359 @@
+{# templates/admin/users.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Management - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --bg:#fff;
+            --soft-pink:#F9A8D4;
+            --font:'Playfair Display', serif;
+            --text:#222;
+            --radius:18px;
+            --mid-pink:#fbeaf5;
+            --table-shadow:0 3px 14px rgba(249,168,212,0.11);
+            --overlay: rgba(0,0,0,0.28);
+        }
+
+        html,body{min-height:100vh;margin:0;font-family:var(--font),serif;background:var(--bg);color:var(--text);}
+
+        .hamburger{
+            position:fixed;left:25px;top:23px;z-index:2000;
+            display:flex;align-items:center;gap:10px;
+            background:transparent;border:none;cursor:pointer;
+            padding:8px;border-radius:10px;
+        }
+        .hamburger .icon{
+            width:56px;height:56px;display:inline-grid;place-items:center;
+            background:linear-gradient(180deg,var(--soft-pink),#fff6f9);
+            border-radius:50%;box-shadow:0 8px 20px rgba(249,168,212,0.12);
+            overflow:hidden;border:3px solid rgba(255,255,255,0.7);
+        }
+        .hamburger .icon img{width:46px;height:46px;object-fit:contain;}
+
+        .sidebar{
+            background:var(--soft-pink);height:100vh;width:300px;
+            position:fixed;top:0;left:0;display:flex;flex-direction:column;
+            padding:40px 26px;border-radius:0 var(--radius) var(--radius) 0;
+            box-shadow:0 0 20px #faf2f6;
+            transition:transform 250ms ease,opacity 250ms ease;
+            z-index:1500;
+        }
+        .sidebar.hidden{transform:translateX(-110%);opacity:0;pointer-events:none;}
+
+        .brand{display:flex;flex-direction:column;gap:6px;margin-bottom:26px;}
+        .brand .name{font-size:1.5rem;color:#000;font-weight:700;margin:0;padding-left:85px;}
+        .brand .tag{font-size:0.9rem;color:#000;margin:0;padding-left:85px;}
+
+        .sidebar nav{display:flex;flex-direction:column;gap:18px;margin-top:12px;}
+        .sidebar a{
+            color:#000;padding:12px 18px;border-radius:22px 0 0 22px;
+            text-decoration:none;font-weight:700;font-size:1.11rem;
+            transition:background .17s,color .14s,transform .12s;
+        }
+        .sidebar a.active{background:#fff;color:var(--soft-pink);}
+        .sidebar a:hover{background:#fff6f7;color:var(--soft-pink);transform:translateX(6px);}
+
+        .overlay{position:fixed;inset:0;background:var(--overlay);display:none;z-index:1400;}
+        .overlay.visible{display:block;}
+
+        .content{margin-left:340px;padding:46px 42px 24px 42px;background:var(--bg);transition:margin-left 250ms ease;}
+        .content.full{margin-left:0;}
+
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-left: 60px;}
+        .topbar h1{margin:0;font-size:2.3rem;color:#000;}
+        .btn-aurelia{
+            background:linear-gradient(90deg,#F9A8D4 80%,#eec6d7 100%);
+            color:#fff;border:none;border-radius:8px;
+            font-family:var(--font);font-size:15px;font-weight:600;
+            padding:7px 22px;cursor:pointer;transition:.18s;
+            text-decoration:none;
+            display:inline-block;
+        }
+        .btn-aurelia:hover{background:linear-gradient(90deg,#db6ea6 80%,#eec6d7 100%);}
+
+        .btn-small{
+            font-size:15px;
+            padding:6px 18px;
+        }
+
+        .flash{
+            padding:10px 16px;border-radius:10px;margin-bottom:14px;
+            font-family:'Inter',sans-serif;font-size:14px;
+        }
+        .flash-success{background:#e6ffef;color:#046b39;}
+        .flash-error{background:#ffe4ef;color:#b01950;}
+
+        .wrapper{
+            background:#fff;border-radius:20px;
+            box-shadow:0 4px 26px rgba(249,168,212,0.12);
+            padding:25px;
+        }
+        table{width:100%;border-collapse:separate;border-spacing:0 10px;}
+        thead th{
+            background:#fbeaf5;color:#000;font-size:15px;
+            font-family:var(--font);font-weight:700;text-align:center;
+            padding:16px 6px 10px 6px;border-bottom:2px solid #f9a8d4;
+            border-radius:12px 12px 10px 10px;
+        }
+        tbody tr{
+            background:#fff8fc;box-shadow:0 3px 14px rgba(249,168,212,0.11);
+            border-radius:18px;transition:.18s;
+        }
+        tbody tr:hover{background:#fce0f0;box-shadow:0 3px 20px #e470ad33;}
+        td{padding:14px 6px;text-align:center;font-size:15px;color:#000;}
+        .empty-row{color:#ccc;padding:24px;text-align:center;font-size:16px;}
+
+        .btn-edit{
+            background:#f9a8d4;color:#fff;border:none;border-radius:6px;
+            padding:7px 18px;font-size:14px;font-family:'Inter',sans-serif;
+            font-weight:600;text-decoration:none;display:inline-block;
+            margin-right:6px;transition:.12s;
+        }
+        .btn-edit:hover{background:#ffcee7;color:#c62777;}
+        .btn-delete{
+            background:#ffcad4;color:#c62862;border:none;border-radius:6px;
+            padding:7px 18px;font-size:14px;font-family:'Inter',sans-serif;
+            font-weight:600;transition:.13s;
+        }
+        .btn-delete:hover{background:#e57373;color:#fff;}
+
+        /* entries per page + pagination */
+        .entries-control{
+            margin:6px 0 10px;
+            display:flex;
+            justify-content:flex-end;
+            align-items:center;
+            gap:6px;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+        }
+        .entries-control label{
+            font-weight:600;
+        }
+        .entries-control select{
+            padding:6px 8px;
+            border-radius:6px;
+            border:1px solid #ccc;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+        }
+
+        .pagination-controls{
+            margin-top:1em;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:12px;
+            font-family:'Inter',sans-serif;
+        }
+        .pagination-controls span{
+            font-weight:600;
+        }
+
+        @media(max-width:900px){
+            .content{margin-left:0;padding:16px;}
+            .sidebar{width:98vw;max-width:360px;transform:translateX(-110%);}
+            .hamburger{left:12px;top:12px;}
+        }
+    </style>
+</head>
+<body>
+<button id="hamburger" class="hamburger">
+    <span class="icon">
+        <img src="{{ asset('uploads/brandlogo.png') }}" alt="Aurelia logo">
+    </span>
+</button>
+<div id="overlay" class="overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+    <div class="brand">
+        <div class="name">Aurelia Allure</div>
+        <div class="tag">Inspired by you</div>
+    </div>
+
+      <nav>
+    {% set current = app.request.attributes.get('_route') %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_dashboard') }}"class="{{ current == 'app_dashboard' ? 'active' : '' }}"> Dashboard </a>
+    {% endif %}
+    <a href="{{ path('admin_products') }}" class="{{ current starts with('admin_products') ? 'active' : '' }}">Products</a>
+    <a href="{{ path('admin_categories') }}" class="{{ current starts with('admin_categories') ? 'active' : '' }}">Categories</a>
+    <a href="{{ path('admin_stocks') }}" class="{{ current starts with('admin_stocks') ? 'active' : '' }}">Stock</a>
+    <a href="{{ path('admin_orders') }}" class="{{ current starts with('admin_orders') ? 'active' : '' }}">Orders</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('admin_activity_index') }}" class="{{ current starts with('admin_activity') ? 'active' : '' }}">Activity Logs</a>
+    <a href="{{ path('admin_users_index') }}" class="{{ current starts with('admin_users') ? 'active' : '' }}">User Management</a>
+    {% endif %}
+</nav>
+</aside>
+
+<main id="content" class="content">
+    <div class="topbar">
+        <h1>User Management</h1>
+        <a href="{{ path('admin_users_new') }}" class="btn-aurelia">Create User</a>
+    </div>
+
+    {# flashes #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash flash-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="wrapper">
+
+        {# entries per page #}
+        <div class="entries-control">
+            <label for="userEntriesPerPage">Entries per page:</label>
+            <select id="userEntriesPerPage">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+            </select>
+        </div>
+
+        <table id="usersTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Roles</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.userIdentifier }}</td>
+                    <td>{{ user.roles|join(', ') }}</td>
+                    <td>
+                        <a href="{{ path('admin_users_edit', {id: user.id}) }}" class="btn-edit">Edit</a>
+                        <form method="post"
+                              action="{{ path('admin_users_delete', {id: user.id}) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Delete this user?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty-row">
+                        No users found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# pagination controls #}
+    <div id="userPaginationControls" class="pagination-controls">
+        <button id="userPrevPage" class="btn-aurelia btn-small" disabled>Previous</button>
+        <span id="userPageInfo">Page 1 of 1</span>
+        <button id="userNextPage" class="btn-aurelia btn-small" disabled>Next</button>
+    </div>
+</main>
+
+<script>
+    const hamburger=document.getElementById('hamburger');
+    const sidebar=document.getElementById('sidebar');
+    const overlay=document.getElementById('overlay');
+    const content=document.getElementById('content');
+    let sidebarVisible=window.innerWidth>900;
+
+    function showSidebar(){sidebar.classList.remove('hidden');overlay.classList.remove('visible');content.classList.remove('full');sidebarVisible=true;}
+    function hideSidebar(){sidebar.classList.add('hidden');overlay.classList.remove('visible');content.classList.add('full');sidebarVisible=false;}
+
+    if(window.innerWidth<=900) hideSidebar(); else showSidebar();
+    hamburger.onclick=()=>sidebarVisible?hideSidebar():showSidebar();
+    overlay.onclick=hideSidebar;
+    window.onresize=()=>window.innerWidth>900?showSidebar():hideSidebar();
+</script>
+
+<script>
+    // client-side pagination for users table
+    document.addEventListener('DOMContentLoaded', function () {
+        const table      = document.getElementById('usersTable');
+        if (!table) return;
+
+        const tbody      = table.tBodies[0];
+        const allRows    = Array.from(tbody.querySelectorAll('tr'))
+                                .filter(r => !r.querySelector('.empty-row'));
+        const emptyRow   = tbody.querySelector('.empty-row');
+
+        const entriesSel = document.getElementById('userEntriesPerPage');
+        const prevBtn    = document.getElementById('userPrevPage');
+        const nextBtn    = document.getElementById('userNextPage');
+        const pageInfo   = document.getElementById('userPageInfo');
+
+        let rowsPerPage  = parseInt(entriesSel.value, 10);
+        let currentPage  = 1;
+
+        function displayRows() {
+            // if there are no user rows, just show the empty row and disable controls
+            if (allRows.length === 0) {
+                if (emptyRow) emptyRow.style.display = '';
+                pageInfo.textContent = 'Page 0 of 0';
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                return;
+            } else if (emptyRow) {
+                emptyRow.style.display = 'none';
+            }
+
+            allRows.forEach(r => r.style.display = 'none');
+
+            const totalPages = Math.max(Math.ceil(allRows.length / rowsPerPage), 1);
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * rowsPerPage;
+            const endIdx   = startIdx + rowsPerPage;
+
+            for (let i = startIdx; i < endIdx && i < allRows.length; i++) {
+                allRows[i].style.display = '';
+            }
+
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+
+        entriesSel.addEventListener('change', function () {
+            rowsPerPage = parseInt(this.value, 10);
+            currentPage = 1;
+            displayRows();
+        });
+
+        prevBtn.addEventListener('click', function () {
+            if (currentPage > 1) {
+                currentPage--;
+                displayRows();
+            }
+        });
+
+        nextBtn.addEventListener('click', function () {
+            const totalPages = Math.ceil(allRows.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayRows();
+            }
+        });
+
+        // initial render
+        displayRows();
+    });
+</script>
+</body>
+</html>

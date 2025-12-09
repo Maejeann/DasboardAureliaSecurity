@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Entity\Activity;
 use App\Form\RegistrationFormType;
 use App\Security\LoginAuthenticator;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,23 +17,56 @@ use Symfony\Component\Routing\Attribute\Route;
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
-    {
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        Security $security,
+        EntityManagerInterface $em
+    ): Response {
+       
+        if ($security->getUser()) {
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $user = new User();
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
+      
         if ($form->isSubmitted() && $form->isValid()) {
+
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+           
+            $user->setPassword(
+                $passwordHasher->hashPassword($user, $plainPassword)
+            );
 
-            $entityManager->persist($user);
-            $entityManager->flush();
+          
+            $user->setRoles(['ROLE_USER']);
 
-            // do anything else you need here, like send an email
+            $em->persist($user);
+            $em->flush(); 
+
+
+            $desc = sprintf(
+                'New user registered: "%s". Role: %s',
+                $user->getUserIdentifier(),
+                implode(', ', $user->getRoles())
+            );
+
+            $activity = new Activity();
+            $activity->setUsername($user->getUserIdentifier());
+            $activity->setRole($user->getRoles()[0] ?? 'ROLE_USER');
+            $activity->setAction('User Registered');
+            $activity->setTarget('user:' . $user->getId());
+            $activity->setDescription($desc);
+
+            $em->persist($activity);
+            $em->flush();
+
+            $this->addFlash('success', 'Registration successful! Welcome to Aurelia Allure');
 
             return $security->login($user, LoginAuthenticator::class, 'main');
         }

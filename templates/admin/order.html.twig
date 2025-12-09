@@ -1,0 +1,516 @@
+{# templates/dashboard/orders.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order List - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --bg:#fff;
+            --soft-pink:#F9A8D4;
+            --font:'Playfair Display', serif;
+            --text:#222;
+            --radius:18px;
+            --mid-pink:#fbeaf5;
+            --overlay: rgba(0,0,0,0.28);
+        }
+
+        html,body{
+            min-height:100vh;
+            margin:0;
+            font-family:var(--font), serif;
+            background:var(--bg);
+            color:var(--text);
+        }
+
+        /* HAMBURGER BUTTON (Logo Toggle) */
+        .hamburger{
+            position:fixed;
+            left:25px;
+            top:23px;
+            z-index:2000;
+            background:transparent;
+            border:none;
+            display:flex;
+            align-items:center;
+            cursor:pointer;
+            padding:8px;
+            border-radius:10px;
+        }
+        .hamburger .icon{
+            width:56px;
+            height:56px;
+            display:grid;
+            place-items:center;
+            border-radius:50%;
+            background:linear-gradient(180deg, var(--soft-pink), #fff6f9);
+            box-shadow:0 8px 20px rgba(249,168,212,0.12);
+            overflow:hidden;
+            border:3px solid rgba(255,255,255,0.7);
+        }
+        .hamburger img{
+            width:46px;height:46px;object-fit:contain;
+        }
+
+        /* SIDEBAR */
+        .sidebar{
+            background:var(--soft-pink);
+            height:100vh;
+            width:300px;
+            position:fixed;
+            top:0; left:0;
+            padding:40px 26px;
+            border-radius:0 var(--radius) var(--radius) 0;
+            box-shadow:0 0 20px #faf2f6;
+            display:flex;
+            flex-direction:column;
+            z-index:1500;
+            transition:transform 250ms ease, opacity 250ms ease;
+        }
+        .sidebar.hidden{
+            transform:translateX(-110%);
+            opacity:0;
+            pointer-events:none;
+        }
+
+        .brand{ margin-bottom:26px; user-select:none; }
+        .brand .name{
+            font-size:1.5rem;
+            font-weight:700;
+            padding-left:85px;
+        }
+        .brand .tag{
+            font-size:0.9rem;
+            padding-left:85px;
+        }
+
+        .sidebar nav{
+            display:flex;
+            flex-direction:column;
+            gap:18px;
+            margin-top:12px;
+        }
+        .sidebar a{
+            color:var(--text);
+            text-decoration:none;
+            font-weight:700;
+            font-size:1.11rem;
+            padding:12px 18px;
+            border-radius:22px 0 0 22px;
+            background:transparent;
+            transition:background .17s,color .14s,transform .12s;
+        }
+        .sidebar a.active{
+            background:var(--bg);
+            color:var(--soft-pink);
+        }
+        .sidebar a:hover{
+            background:#fff6f7;
+            color:var(--soft-pink);
+            transform:translateX(6px);
+        }
+
+        /* OVERLAY for mobile */
+        .overlay{
+            position:fixed;
+            inset:0;
+            background:var(--overlay);
+            display:none;
+            z-index:1400;
+        }
+        .overlay.visible{ display:block; }
+
+        /* MAIN CONTENT AREA */
+        .content{
+            margin-left:340px;
+            padding:46px 42px 24px 42px;
+            transition:margin-left 250ms ease;
+        }
+        .content.full{ margin-left:0; }
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:32px;
+        }
+        .topbar h1{
+            margin:0;
+            font-size:2.2rem;
+            padding-left:60px;
+        }
+
+        .logout-form{ display:inline-block; }
+        .btn-logout{
+            background:white;
+            border:2px solid rgba(244,178,192,0.5);
+            border-radius:12px;
+            padding:8px 14px;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        @media (max-width:900px){
+            .sidebar{ width:98vw; max-width:360px; transform:translateX(-110%); }
+            .sidebar.hidden{ transform:translateX(-110%); }
+            .sidebar.visible{ transform:translateX(0); opacity:1; pointer-events:auto; }
+            .content{ margin-left:0; padding:16px; }
+            .hamburger{ left:12px; top:12px; }
+        }
+
+        /* TABLE STYLES */
+        .products-table-wrapper {
+            background:#fff;
+            border-radius:20px;
+            box-shadow:0 4px 26px rgba(249,168,212,0.12), 0 1.5px 6px #e6c3da48;
+            padding:28px 20px;
+            margin-top:20px;
+            overflow-x:auto;
+        }
+
+        .aurelia-theme-table{
+            width:100%;
+            border-collapse:separate;
+            border-spacing:0 10px;
+            font-family:'Inter', serif;
+        }
+        .aurelia-theme-table thead th{
+            background:#fbeaf5;
+            padding:16px;
+            font-family:var(--font);
+            border-bottom:2px solid #f9a8d4;
+            border-radius:12px 12px 10px 10px;
+            text-align:center;
+        }
+        .aurelia-theme-table tbody tr{
+            background:#fff8fc;
+            box-shadow:0 3px 14px rgba(249,168,212,0.11);
+            transition:0.18s;
+        }
+        .aurelia-theme-table tbody tr:hover{
+            background:#fce0f0;
+            box-shadow:0 3px 20px #e470ad33;
+        }
+        .aurelia-theme-table td{
+            padding:14px 10px;
+            text-align:center;
+        }
+
+        .btn-aurelia{
+            background:linear-gradient(90deg, #F9A8D4 80%, #eec6d7);
+            border:none;
+            padding:7px 22px;
+            border-radius:8px;
+            font-family:var(--font);
+            cursor:pointer;
+            color:white;
+        }
+        .btn-small{
+            font-size:0.9rem;
+            padding:6px 16px;
+        }
+        .no-underline { text-decoration:none !important; }
+        .no-underline:hover { text-decoration:none !important; }
+
+        .btn-aurelia.btn-small.no-underline {
+            margin-left:0px;
+        }
+
+        .status-select{
+            padding:5px 8px;
+            border-radius:8px;
+            border:1px solid #f4b2c0;
+            background:#fff8fc;
+            font-family:'Inter', sans-serif;
+            font-size:0.9rem;
+        }
+
+        .order-actions{
+            display:flex;
+            justify-content:center;
+            gap:6px;
+            flex-wrap:wrap;
+        }
+
+        .flash{
+            padding:10px 16px;
+            border-radius:10px;
+            margin-bottom:14px;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+        }
+        .flash-success{
+            background:#e6ffef;
+            color:#046b39;
+        }
+        .flash-error{
+            background:#ffe4ef;
+            color:#b01950;
+        }
+
+    </style>
+</head>
+
+<body>
+
+{# HAMBURGER BUTTON #}
+<button id="hamburger" class="hamburger" aria-controls="sidebar" aria-expanded="true">
+    <span class="icon">
+        <img src="{{ asset('uploads/brandlogo.png') }}" alt="Aurelia Logo">
+    </span>
+</button>
+
+{# OVERLAY #}
+<div id="overlay" class="overlay"></div>
+
+{# SIDEBAR #}
+<aside id="sidebar" class="sidebar">
+    <div class="brand">
+        <div class="name">Aurelia Allure</div>
+        <div class="tag">Inspired by you</div>
+    </div>
+
+     <nav>
+    {% set current = app.request.attributes.get('_route') %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_dashboard') }}"class="{{ current == 'app_dashboard' ? 'active' : '' }}"> Dashboard </a>
+    {% endif %}
+    <a href="{{ path('admin_products') }}" class="{{ current starts with('admin_products') ? 'active' : '' }}">Products</a>
+    <a href="{{ path('admin_categories') }}" class="{{ current starts with('admin_categories') ? 'active' : '' }}">Categories</a>
+    <a href="{{ path('admin_stocks') }}" class="{{ current starts with('admin_stocks') ? 'active' : '' }}">Stock</a>
+    <a href="{{ path('admin_orders') }}" class="{{ current starts with('admin_orders') ? 'active' : '' }}">Orders</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('admin_activity_index') }}" class="{{ current starts with('admin_activity') ? 'active' : '' }}">Activity Logs</a>
+    <a href="{{ path('admin_users_index') }}" class="{{ current starts with('admin_users') ? 'active' : '' }}">User Management</a>
+    {% endif %}
+</nav>
+</aside>
+
+
+<main class="content" id="content">
+
+    <div class="topbar">
+        <h1>Orders</h1>
+
+        {% if app.user %}
+            <form class="logout-form" method="post" action="{{ path('app_logout') }}">
+                <button class="btn-logout" onclick="return confirm('Log out?')">Logout</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {# FLASH MESSAGES #}
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="flash flash-{{ label }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+
+    {# CREATE (link to new order page) #}
+    <a href="{{ path('order_new') }}" class="btn-aurelia btn-small no-underline">Create Order</a>
+
+    {# Search + Entries per page #}
+    <div style="margin-top: 1rem; margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:center; max-width: 400px;">
+        <input
+            type="text"
+            id="orderSearch"
+            placeholder="Search orders by customer name..."
+            style="width: calc(100% - 140px); padding: 8px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #ccc; font-family: 'Inter', sans-serif;"
+        >
+        <label for="entriesPerPage" style="margin-left: 12px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; white-space: nowrap;">
+            Entries per page:
+        </label>
+        <select
+            id="entriesPerPage"
+            style="width: 70px; padding: 6px 8px; border-radius: 6px; border: 1px solid #ccc; font-family: 'Inter', sans-serif; font-size: 14px; margin-left: 6px;"
+        >
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+        </select>
+    </div>
+
+    <div class="products-table-wrapper">
+        <table class="aurelia-theme-table" id="ordersTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer Name</th>
+                <th>Customer Email</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td class="order-customer-name">{{ order.customerName }}</td>
+                    <td>{{ order.customerEmail }}</td>
+                    <td>₱{{ order.totalAmount }}</td>
+                    <td>
+                        {# UPDATE: status dropdown (auto-submit) #}
+                        <form method="post" action="{{ path('order_status_update', {id: order.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('order_status' ~ order.id) }}">
+                            {% set statuses = ['Pending','Processing','Completed','Cancelled'] %}
+                            <select name="status" class="status-select" onchange="this.form.submit()">
+                                {% for s in statuses %}
+                                    <option value="{{ s }}" {{ order.status == s ? 'selected' : '' }}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td>{{ order.createdAt ? order.createdAt|date('Y-m-d H:i') : '' }}</td>
+                    <td>
+                        <div class="order-actions">
+                            {# DELETE #}
+                            <form method="post"
+                                  action="{{ path('order_delete', {id: order.id}) }}"
+                                  onsubmit="return confirm('Delete this order?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_order' ~ order.id) }}">
+                                <button type="submit" class="btn-aurelia btn-small">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:20px;">No orders found.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination controls #}
+    <div id="paginationControls" style="margin-top: 1em; display: flex; justify-content: center; gap: 12px; font-family: 'Inter', sans-serif;">
+        <button id="prevPage" class="btn-aurelia btn-small" disabled>Previous</button>
+        <span id="pageInfo" style="font-weight: 600; align-self: center;">Page 1 of 1</span>
+        <button id="nextPage" class="btn-aurelia btn-small" disabled>Next</button>
+    </div>
+
+</main>
+
+<script>
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const content = document.getElementById('content');
+
+    let sidebarVisible = window.innerWidth > 900;
+
+    function showSidebar(){
+        sidebar.classList.remove('hidden');
+        overlay.classList.remove('visible');
+        content.classList.remove('full');
+        sidebarVisible = true;
+    }
+    function hideSidebar(){
+        sidebar.classList.add('hidden');
+        content.classList.add('full');
+        overlay.classList.remove('visible');
+        sidebarVisible = false;
+    }
+
+    if(window.innerWidth <= 900) hideSidebar();
+
+    hamburger.addEventListener('click', ()=> sidebarVisible ? hideSidebar() : showSidebar());
+    overlay.addEventListener('click', hideSidebar);
+
+    window.addEventListener('resize', ()=>{
+        if(window.innerWidth > 900) showSidebar();
+        else hideSidebar();
+    });
+</script>
+
+{# Search + pagination logic for orders #}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput   = document.getElementById('orderSearch');
+    const table         = document.getElementById('ordersTable');
+    const rowsNodeList  = table.tBodies[0].rows;
+    const rows          = Array.from(rowsNodeList);
+
+    let currentPage     = 1;
+    let rowsPerPage     = parseInt(document.getElementById('entriesPerPage').value, 10);
+    let filteredRows    = rows.slice();
+
+    const prevPageBtn   = document.getElementById('prevPage');
+    const nextPageBtn   = document.getElementById('nextPage');
+    const pageInfo      = document.getElementById('pageInfo');
+    const entriesSelect = document.getElementById('entriesPerPage');
+
+    function filterRows() {
+        const filterValue = searchInput.value.trim().toLowerCase();
+        filteredRows = rows.filter(row => {
+            const nameCell = row.querySelector('.order-customer-name');
+            return nameCell && nameCell.textContent.toLowerCase().includes(filterValue);
+        });
+    }
+
+    function displayRows() {
+        filterRows();
+
+        // hide all rows
+        rows.forEach(r => r.style.display = 'none');
+
+        const totalPages = Math.max(Math.ceil(filteredRows.length / rowsPerPage), 1);
+
+        if (currentPage < 1) currentPage = 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * rowsPerPage;
+        const endIdx   = startIdx + rowsPerPage;
+
+        for (let i = startIdx; i < endIdx && i < filteredRows.length; i++) {
+            filteredRows[i].style.display = '';
+        }
+
+        pageInfo.textContent = `Page ${filteredRows.length === 0 ? 0 : currentPage} of ${totalPages}`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages || filteredRows.length === 0;
+    }
+
+    searchInput.addEventListener('input', function () {
+        currentPage = 1;
+        displayRows();
+    });
+
+    entriesSelect.addEventListener('change', function () {
+        rowsPerPage = parseInt(this.value, 10);
+        currentPage = 1;
+        displayRows();
+    });
+
+    prevPageBtn.addEventListener('click', function () {
+        if (currentPage > 1) {
+            currentPage--;
+            displayRows();
+        }
+    });
+
+    nextPageBtn.addEventListener('click', function () {
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            displayRows();
+        }
+    });
+
+    // initial render
+    displayRows();
+});
+</script>
+
+</body>
+</html>

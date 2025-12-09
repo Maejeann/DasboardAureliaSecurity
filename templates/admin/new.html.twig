@@ -1,0 +1,364 @@
+{# templates/admin/new.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Order - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    {# same fonts you use in other Aurelia pages #}
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,600&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --bg:#fff;
+            --soft-pink:#F9A8D4;
+            --mid-pink:#fbeaf5;
+            --chip-pink:#fff0f7;
+            --text:#222;
+        }
+
+        body{
+            font-family:'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:#fff8fc;
+            margin:0;
+            padding:40px 0;
+            color:var(--text);
+        }
+        .page{
+            max-width: 980px;
+            margin:0 auto;
+            background:#fff;
+            border-radius:20px;
+            padding:28px 30px 34px;
+            box-shadow:0 4px 26px rgba(249,168,212,0.14);
+            border:2px solid var(--soft-pink);
+        }
+        h1{
+            margin-top:0;
+            font-size:30px;
+            margin-bottom:6px;
+            font-family:'Playfair Display', serif;
+        }
+        .sub{
+            color:#666;
+            margin-bottom:20px;
+            font-size:14px;
+        }
+
+        .flash{
+            padding:10px 14px;
+            border-radius:10px;
+            margin-bottom:10px;
+            font-size:14px;
+        }
+        .flash-success{
+            background:#e6ffef;
+            border:1px solid #9ae6b4;
+            color:#22543d;
+        }
+        .flash-error{
+            background:#ffe6ea;
+            border:1px solid #feb2b2;
+            color:#742a2a;
+        }
+
+        .field-row{
+            display:flex;
+            flex-wrap:wrap;
+            gap:16px;
+            margin-bottom:18px;
+        }
+        .field{
+            flex:1 1 240px;
+        }
+        label{
+            display:block;
+            font-weight:600;
+            margin-bottom:4px;
+            font-size:14px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="number"]{
+            width:100%;
+            padding:8px 10px;
+            border-radius:10px;
+            border:1px solid #f1c6dd;
+            font-size:14px;
+            box-sizing:border-box;
+            background:#fffdfc;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus{
+            outline:none;
+            border-color:var(--soft-pink);
+            box-shadow:0 0 0 2px rgba(249,168,212,0.25);
+        }
+
+        table{
+            width:100%;
+            border-collapse:separate;
+            border-spacing:0 10px;
+            margin-top:8px;
+            font-size:14px;
+        }
+        th,td{
+            padding:10px 8px;
+            text-align:left;
+            background:#fff;
+        }
+        thead th{
+            background:var(--mid-pink);
+            font-weight:700;
+            font-family:'Playfair Display', serif;
+        }
+        tbody tr{
+            box-shadow:0 3px 14px rgba(249,168,212,0.11);
+            border-radius:16px;
+            background:#fff8fc;
+        }
+        tbody tr td:first-child{ border-radius:16px 0 0 16px; }
+        tbody tr td:last-child{ border-radius:0 16px 16px 0; }
+
+        .stock-badge{
+            display:inline-block;
+            padding:3px 9px;
+            border-radius:999px;
+            background:#fdf0ff;
+            font-size:11px;
+            border:1px solid #f2c7f5;
+        }
+
+        .qty-input{
+            width:70px;
+            border-radius:10px;
+        }
+
+        .totals-row{
+            display:flex;
+            justify-content:flex-end;
+            align-items:center;
+            gap:12px;
+            margin-top:18px;
+            font-size:16px;
+            font-weight:600;
+            font-family:'Playfair Display', serif;
+        }
+        #orderTotal{
+            padding:4px 12px;
+            border-radius:999px;
+            background:#ffe7f3;
+            border:1px solid var(--soft-pink);
+        }
+
+        .btn{
+            display:inline-block;
+            padding:9px 22px;
+            border-radius:999px;
+            border:none;
+            cursor:pointer;
+            font-weight:600;
+            font-size:14px;
+            font-family:'Playfair Display', serif;
+        }
+        .btn-primary{
+            background:linear-gradient(90deg, #F9A8D4 80%, #eec6d7 100%);
+            color:#fff;
+            box-shadow:0 4px 14px rgba(249,168,212,0.45);
+        }
+        .btn-primary:hover{
+            background:linear-gradient(90deg, #db6ea6 80%, #eec6d7 100%);
+        }
+        .btn-link{
+            background:#ffe4ef;
+            color:#c62862;
+        }
+        .btn-link:hover{
+            background:#ffd3e6;
+        }
+
+        .footer-links{
+            margin-top:18px;
+            font-size:14px;
+        }
+        .footer-links a{
+            color:#c62862;
+            text-decoration:none;
+            font-weight:600;
+        }
+        .footer-links a:hover{
+            text-decoration:underline;
+        }
+
+        .no-products{
+            padding:14px 10px;
+            font-style:italic;
+            color:#777;
+        }
+
+        .prod-img-thumb{
+            width:48px;
+            height:48px;
+            border-radius:14px;
+            object-fit:cover;
+            box-shadow:0 2px 8px #f9a8d443;
+            border:2px solid #fde2ee;
+            background:white;
+        }
+
+        @media (max-width:640px){
+            .page{ padding:20px 16px 24px; }
+            table{ font-size:13px; }
+            .qty-input{ width:60px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>Create Order</h1>
+    <div class="sub">Walk-in customer – select products, set quantities, and place an order.</div>
+
+    {# Flash messages #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash flash-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <form method="post" action="{{ path('order_store') }}" onsubmit="return validateOrder();">
+        <div class="field-row">
+            <div class="field">
+                <label for="name">Customer Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="field">
+                <label for="email">Customer Email</label>
+                <input type="email" id="email" name="email">
+            </div>
+        </div>
+
+        {# PRODUCTS TABLE #}
+        {% if products is not empty %}
+            <table>
+                <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Price (₱)</th>
+                    <th>Available Stock</th>
+                    <th style="width:110px;">Quantity</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                   {# use the same logic as stocks.html.twig: last stock entry only #}
+                    {% if product.stocks|length > 0 %}
+                        {% set totalStock = product.stocks|last.quantity %}
+                    {% else %}
+                        {% set totalStock = 0 %}
+                    {% endif %}
+
+                    <tr>
+                        <td>
+                            <img src="{{ asset(product.image) }}" alt="{{ product.name }}" class="prod-img-thumb">
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>₱{{ product.price }}</td>
+                        <td>
+                            <span class="stock-badge">
+                                {{ totalStock }} in stock
+                            </span>
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                class="qty-input"
+                                name="items[{{ product.id }}][qty]"
+                                min="0"
+                                max="{{ totalStock }}"
+                                value="0"
+                                data-price="{{ product.price }}"
+                            >
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="no-products">
+                No products found. Add products first before creating an order.
+            </div>
+        {% endif %}
+
+        <div class="totals-row">
+            <span>Total:</span>
+            <span id="orderTotal">₱0.00</span>
+        </div>
+
+        {# hidden total field submitted to controller #}
+        <input type="hidden" id="totalInput" name="total" value="0.00">
+
+        <div style="margin-top:20px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">Place Order</button>
+            <button type="reset" class="btn btn-link" onclick="resetQuantities();">Clear</button>
+        </div>
+    </form>
+
+    <div class="footer-links">
+        <a href="{{ path('admin_orders') }}">← Back to Orders list</a>
+    </div>
+</div>
+
+<script>
+    const qtyInputs   = document.querySelectorAll('.qty-input');
+    const totalSpan   = document.getElementById('orderTotal');
+    const totalInput  = document.getElementById('totalInput');
+
+    function recalcTotal() {
+        let total = 0;
+        qtyInputs.forEach(input => {
+            const qty   = parseInt(input.value || '0', 10);
+            const price = parseFloat(input.dataset.price || '0');
+            if (!isNaN(qty) && !isNaN(price)) {
+                total += qty * price;
+            }
+        });
+        total = total || 0;
+        totalSpan.textContent  = '₱' + total.toFixed(2);
+        totalInput.value       = total.toFixed(2);
+    }
+
+    function resetQuantities() {
+        qtyInputs.forEach(i => i.value = 0);
+        recalcTotal();
+    }
+
+    function validateOrder() {
+        const total = parseFloat(totalInput.value || '0');
+        if (isNaN(total) || total <= 0) {
+            alert('Please choose at least one product (quantity > 0) before placing the order.');
+            return false;
+        }
+        return true;
+    }
+
+    qtyInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            const max = parseInt(input.getAttribute('max') || '0', 10);
+            let val = parseInt(input.value || '0', 10);
+            if (val < 0) val = 0;
+            if (!isNaN(max) && val > max) val = max;
+            input.value = val;
+            recalcTotal();
+        });
+    });
+
+    recalcTotal();
+</script>
+</body>
+</html>

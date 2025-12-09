@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #fffafc; font-family: 'Inter',sans-serif;}
+        .add-product-container {
+            max-width: 480px;
+            padding: 30px 24px;
+            margin: 48px auto;
+            background: #fff8fc;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px #f9a8d426, 0 1.5px 6px #e6c3da48;
+        }
+        h1 { color: #F9A8D4; font-family: 'Playfair Display', serif; font-size: 2.1em; margin-bottom: 18px; text-align: center;}
+        label { font-weight: 700; margin-top: 10px; color:#d559aa; font-size: 15px;}
+        input, textarea {
+            font-size: 15px; width: 100%; border: 1px solid #e9bed9; border-radius: 7px; padding: 10px; margin-bottom: 16px; background: #fff;
+            box-shadow: 0 1px 6px #f9a8d41a;
+        }
+        .btn-aurelia {
+            background: linear-gradient(90deg, #F9A8D4 80%, #eec6d7 100%);
+            color: #fff; border: none; border-radius: 8px;
+            font-size: 15px; font-family: 'Playfair Display',serif; font-weight: 600; padding:10px 32px; cursor:pointer;
+            margin:0 auto; display:block; margin-top:12px; box-shadow:0 2px 7px #f9a8d426;
+        }
+        .btn-aurelia:hover { background: #db6ea6;}
+    </style>
+</head>
+<body>
+<div class="add-product-container">
+    <h1>Add Product</h1>
+   <form method="POST" enctype="multipart/form-data" action="{{ path('product_add') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('product_form') }}">
+        <label>Name:</label>
+        <input type="text" name="name" required>
+        <label>Description:</label>
+        <textarea name="description" rows="3"></textarea>
+        <label>Price:</label>
+        <input type="number" name="price" min="0" step="0.01" required>
+        <label>Image File:</label>
+        <input type="file" name="image" accept="image/*">
+        <button type="submit" class="btn-aurelia">Save Product</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Category Assignment - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #fff8fc; min-height:100vh; font-family:"Inter",sans-serif;}
+        .container { min-height:100vh; display:flex; justify-content:center; align-items:center;}
+        .modal-card {
+            width: 420px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 18px #eeafd33c, 0 1.5px 6px #eec6d726;
+            padding: 34px 32px;
+            margin: 38px auto 0;
+        }
+        .close {
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: #F9A8D4;
+            float: right;
+            cursor: pointer;
+            margin-right:-10px;
+            margin-top: -13px;
+            line-height: 1;
+        }
+        h3 {
+            text-align:center; color:#F9A8D4; font-family: 'Playfair Display',serif; font-size:2em; margin-bottom:18px;
+        }
+        label {
+            font-weight: 700; margin-top: 14px; display:block;
+            color: #d559aa; font-size: 15px; margin-bottom:5px;
+        }
+        select, input[type="text"] {
+            width: 100%; font-size: 15px; border: 1px solid #e8cbe0;
+            padding:9px; border-radius:7px; margin-bottom:16px;
+            font-family: 'Inter',sans-serif; background:#fff;
+            box-shadow: 0 1px 8px #f9a8d415;
+        }
+        .btn {
+            background: linear-gradient(90deg, #F9A8D4 80%, #eec6d7 100%);
+            color: #fff; border: none; border-radius: 7px;
+            font-size: 16px; font-family: 'Playfair Display',serif; font-weight: 700;
+            padding: 12px 0; width:100%; cursor:pointer;
+            margin-top:16px; transition:background .16s, color .16s;
+            box-shadow:0 2px 7px #f9a8d427;
+        }
+        .btn:hover { background:#db6ea6;}
+        .product-preview {
+            margin:20px auto 32px auto; text-align:center;
+        }
+        .product-preview img {
+            width:80px; height:80px; object-fit:cover; border-radius: 13px; margin-bottom:10px;
+        }
+        .product-preview span {
+            display:block; font-size:1em; font-family:"Playfair Display",serif; font-weight:600; color:#d144a8;
+        }
+    </style>
+</head>
+<body>
+<section class="container py-5">
+  <div class="modal-card">
+    <button class="close" onclick="window.history.back();">&times;</button>
+    <h3>Assign Category</h3>
+    <div class="product-preview">
+      {% if product.image %}
+        <img src="{{ asset(product.image) }}" alt="{{ product.name }}">
+      {% endif %}
+      <span>{{ product.name }}</span>
+    </div>
+    <form method="POST" action="{{ path('category_edit', {'id': product.id}) }}">
+      <input type="hidden" name="_token" value="{{ csrf_token('edit_category_' ~ product.id) }}">
+      <label for="category">Category:</label>
+      <select name="category" id="category" required>
+        <option value="">-- Select Category --</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if product.category and product.category.name == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn">Assign Category</button>
+    </form>
+  </div>
+</section>
+</body>
+</html>

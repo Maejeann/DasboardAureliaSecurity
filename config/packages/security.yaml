@@ -4,11 +4,14 @@ security:
             algorithm: auto
 
     providers:
-        # used to reload user from session & other features (e.g. switch_user)
-        app_user_provider:
+         app_user_provider:
             entity:
                 class: App\Entity\User
-                property: username
+                property: username   
+
+    role_hierarchy:
+        ROLE_STAFF: [ROLE_USER]
+        ROLE_ADMIN: [ROLE_STAFF, ROLE_USER]
 
     firewalls:
         dev:
@@ -18,21 +21,29 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+
             custom_authenticator: App\Security\LoginAuthenticator
+
             logout:
                 path: app_logout
-                # where to redirect after logout
-                # target: app_any_route
+                target: app_login
 
             remember_me:
                 secret: '%kernel.secret%'
-                lifetime: 604800
+                lifetime: 604800  
                 path: /
-                # by default, the feature is enabled by checking a checkbox in the
-                # login form, uncomment the following line to always enable it.
-                #always_remember_me: true
-           
+
 
     access_control:
-    
-         - { path: ^/dashboard, roles: ['ROLE_ADMIN','ROLE_USER'] }
+        # Public routes
+        - { path: ^/login,    roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+
+        # ADMIN-ONLY PAGES
+        - { path: ^/dashboard,          roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/admin/users,        roles: ROLE_ADMIN }
+        - { path: ^/admin/activity,     roles: ROLE_ADMIN }
+
+        # STAFF + ADMIN PAGES
+        - { path: ^/admin,              roles: ROLE_STAFF }
+        - { path: ^/, roles: PUBLIC_ACCESS }

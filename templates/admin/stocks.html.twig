@@ -1,0 +1,602 @@
+{# templates/dashboard/stocks.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Management - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Sidebar system from index.html.twig (kept exactly) --- */
+        :root{
+            --bg:#fff;
+            --soft-pink:#F9A8D4;
+            --font:'Playfair Display', serif;
+            --text:#222;
+            --radius:18px;
+            --mid-pink:#fbeaf5;
+            --table-shadow:0 3px 14px rgba(249,168,212,0.11);
+            --overlay: rgba(0,0,0,0.28);
+        }
+
+        html,body{min-height:100vh;margin:0;font-family:var(--font),serif;background:var(--bg);color:var(--text);}
+
+        /* logo button in the corner (single image) */
+        .hamburger{
+            position:fixed;
+            left:25px;
+            top:23px;
+            z-index:2000;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            background:transparent;
+            border:none;
+            cursor:pointer;
+            padding:8px;
+            border-radius:10px;
+        }
+        .hamburger .icon{
+            width:56px;
+            height:56px;
+            display:inline-grid;
+            place-items:center;
+            background: linear-gradient(180deg, var(--soft-pink), #fff6f9);
+            border-radius:50%;
+            box-shadow:0 8px 20px rgba(249,168,212,0.12);
+            overflow:hidden;
+            border:3px solid rgba(255,255,255,0.7);
+        }
+        .hamburger .icon img{
+            width:46px;height:46px;object-fit:contain;display:block;
+        }
+
+        /* SIDEBAR */
+        .sidebar{
+            background:var(--soft-pink);
+            height:100vh;
+            width:300px;
+            position:fixed;
+            top:0;left:0;
+            display:flex;
+            flex-direction:column;
+            padding:40px 26px;
+            border-radius:0 var(--radius) var(--radius) 0;
+            box-shadow:0 0 20px #faf2f6;
+            transition:transform 250ms ease,opacity 250ms ease;
+            z-index:1500;
+        }
+        .sidebar.hidden{ transform:translateX(-110%); opacity:0; pointer-events:none; }
+
+        /* brand text (no image here) */
+        .brand{
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+            margin-bottom:26px;
+            cursor:default;
+            user-select:none;
+        }
+        .brand .name{
+            font-size:1.5rem;
+            color:#00000;
+            font-weight:700;
+            margin:0;
+            line-height:1;
+            padding-left: 85px;
+        }
+        .brand .tag{
+            font-size:0.9rem;
+            color:#00000;
+            margin:0;
+            line-height:1;
+            font-weight:400;
+            padding-left: 85px;
+        }
+
+        .topbar > div:first-child {
+            padding-left: 80px; 
+            margin-top: -20px;
+        }
+
+        .sidebar nav{ display:flex; flex-direction:column; gap:18px; margin-top:12px; }
+        .sidebar a{
+            color:var(--text);
+            padding:12px 18px;
+            border-radius:22px 0 0 22px;
+            text-decoration:none;
+            font-weight:700;
+            font-size:1.11rem;
+            background:transparent;
+            transition:background .17s,color .14s,transform .12s;
+        }
+        .sidebar a.active{ background:var(--bg); color:var(--soft-pink); }
+        .sidebar a:hover{ background:#fff6f7; color:var(--soft-pink); transform:translateX(6px); }
+
+        /* overlay */
+        .overlay{ position:fixed; inset:0; background:var(--overlay); display:none; z-index:1400; }
+        .overlay.visible{ display:block; }
+
+        /* content - ensures the page shifts when sidebar is visible */
+        .content{ margin-left:340px; padding:46px 42px 24px 42px; background:var(--bg); transition:margin-left 250ms ease; }
+        .content.full{ margin-left:0; }
+
+        .topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; }
+        .topbar h1{ color:var(--text); margin:0; font-size:2.3em; font-family:var(--font),serif; }
+        .topbar .meta{ font-size:1em; color:var(--text); font-weight:400; font-family:var(--font),serif; }
+                /* FLASH MESSAGES */
+        .flash{
+            padding:10px 16px;
+            border-radius:10px;
+            margin-bottom:14px;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+        }
+        .flash-success{
+            background:#e6ffef;
+            color:#046b39;
+        }
+        .flash-error{
+            background:#ffe4ef;
+            color:#b01950;
+        }
+
+        
+        .logout-form{ display:inline-block; margin-left:12px; }
+        .btn-logout{
+            display:inline-block;padding:8px 14px;border-radius:12px;background:white;color:#000;border:2px solid rgba(244,178,192,0.5);font-weight:700;cursor:pointer;font-family:var(--font),serif;
+        }
+        .btn-logout:hover{ background:#fff6f8; }
+
+        @media (max-width:900px){
+            .sidebar{ width:98vw; max-width:360px; transform:translateX(-110%); left:0; }
+            .sidebar.hidden{ transform:translateX(-110%); }
+            .sidebar.visible{ transform:translateX(0); opacity:1; pointer-events:auto; }
+            .content{ margin-left:0; padding:16px; }
+            .content.full{ margin-left:0; }
+            .hamburger{ left:12px; top:12px; }
+        }
+
+        /* --- Original stocks table & button styles (kept intact) --- */
+        .products-table-wrapper {
+          background: #fff;
+          border-radius: 20px;
+          box-shadow: 0 4px 26px 0 rgba(249,168,212,0.12), 0 1.5px 6px #e6c3da48;
+          padding: 28px 20px 20px 20px;
+          margin: 38px 0 0 0;
+          overflow-x:auto;
+        }
+        .aurelia-theme-table {
+          width: 100%;
+          border-collapse: separate;
+          border-spacing: 0 10px;
+          font-family: 'Inter', 'Lato', serif;
+          box-shadow: none;
+        }
+        .aurelia-theme-table thead th {
+          background: #fbeaf5;
+          color: #000;
+          font-size: 15px;
+          font-family: 'Playfair Display', serif;
+          font-weight: 700;
+          text-align: center;
+          padding:16px 6px 10px 6px;
+          border-bottom: 2px solid #f9a8d4;
+          border-radius: 12px 12px 10px 10px;
+          letter-spacing: 0.05em;
+        }
+        .aurelia-theme-table tbody tr {
+          background: #fff8fc;
+          box-shadow: 0 3px 14px 0 rgba(249,168,212,0.11);
+          border-radius: 18px !important;
+          transition: box-shadow 0.18s;
+        }
+        .aurelia-theme-table tbody tr:hover {
+          background: #fce0f0;
+          box-shadow: 0 3px 20px #e470ad33;
+        }
+        .aurelia-theme-table td {
+          padding: 14px 6px;
+          text-align: center;
+          background: #fff8fc;
+          border-radius: 10px;
+          font-size: 15px;
+          vertical-align: middle;
+          color: #000 !important;
+        }
+        .stock-name {
+          font-family: 'Lato', serif;
+          color: #000 !important;
+          font-weight: 600;
+          font-size: 1.08em;
+          letter-spacing: 0.01em;
+        }
+        .stock-qty {
+          color: #000 !important;
+          font-size: 15px;
+          font-weight: 600;
+        }
+        .stock-empty {
+          color:#ccc;
+          text-align:center;
+          padding:24px 4px;
+          font-size:16px;
+        }
+        .btn-aurelia {
+          background: linear-gradient(90deg, #F9A8D4 80%, #eec6d7 100%);
+          color: #fff;
+          border: none;
+          border-radius: 8px;
+          font-family: 'Playfair Display', serif;
+          font-size: 15px;
+          font-weight: 600;
+          padding: 7px 22px;
+          box-shadow: 0 2px 8px rgba(249,168,212,0.12);
+          letter-spacing: 0.02rem;
+          transition: background 0.16s, box-shadow 0.18s;
+          outline: none;
+          margin-right: 7px;
+          margin-bottom: 2px;
+          cursor: pointer;
+        }
+        .btn-small {
+          font-size: 15px !important;
+          padding: 6px 18px !important;
+        }
+        .btn-aurelia:hover, .btn-aurelia:focus {
+          background: linear-gradient(90deg, #db6ea6 80%, #eec6d7 100%);
+          box-shadow: 0 6px 20px rgba(199,157,215,0.13);
+          color: #fff;
+        }
+        .btn-cancel {
+          background: #ffe4ef !important;
+          color: #ea4f8b !important;
+        }
+        .btn-edit-aurelia {
+          background: #f9a8d4;
+          color: #fff;
+          border: none;
+          border-radius: 6px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 600;
+          padding: 7px 18px;
+          font-size: 15px;
+          text-decoration: none !important;
+          transition: background .12s, color .12s;
+          margin-bottom:2px;
+          display:inline-block;
+        }
+        .btn-edit-aurelia:hover { background: #ffcee7; color: #c62777;}
+        .btn-delete-aurelia {
+          background: #ffcad4;
+          color: #c62862;
+          border: none;
+          border-radius: 6px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 600;
+          padding: 7px 18px;
+          font-size: 15px;
+          transition: background .13s, color .13s;
+          text-decoration: none !important;
+          display:inline-block;
+        }
+        .btn-delete-aurelia:hover { background: #e57373; color: #fff; }
+        .btn-delete-aurelia:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+        .prod-img-thumb {
+          width: 48px;
+          height: 48px;
+          border-radius: 12px;
+          object-fit: cover;
+          box-shadow: 0 2px 8px #f9a8d443;
+          border: 2px solid #fde2ee;
+          background: #fff6fb;
+          display: block;
+          margin: 0 auto;
+        }
+
+        .content {
+  padding-top: 0px !important; 
+   margin-top: 0px !important;  
+}
+   .flash{
+            padding:10px 16px;
+            border-radius:10px;
+            margin-bottom:14px;
+            font-family:'Inter',sans-serif;
+            font-size:14px;
+        }
+        .flash-success{
+            background:#e6ffef;
+            color:#046b39;
+        }
+        .flash-error{
+            background:#ffe4ef;
+            color:#b01950;
+        }
+
+    </style>
+</head>
+<body>
+
+    {# Hamburger (logo) button that toggles the sidebar - identical to index.html.twig #}
+    <button id="hamburger" class="hamburger" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle sidebar">
+        <span class="icon" aria-hidden="true">
+            <img src="{{ asset('uploads/brandlogo.png') }}" alt="Aurelia logo">
+        </span>
+    </button>
+
+    {# FLASH MESSAGES #}
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="flash flash-{{ label }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+
+    {# overlay for mobile #}
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+    {# sidebar (title text only — same structure & classes) #}
+    <aside id="sidebar" class="sidebar" role="navigation" aria-label="Main navigation">
+        <div class="brand" id="brandText">
+            <div class="name">Aurelia Allure</div>
+            <div class="tag">Inspired by you</div>
+        </div>
+
+         <nav>
+    {% set current = app.request.attributes.get('_route') %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_dashboard') }}"class="{{ current == 'app_dashboard' ? 'active' : '' }}"> Dashboard </a>
+    {% endif %}
+    <a href="{{ path('admin_products') }}" class="{{ current starts with('admin_products') ? 'active' : '' }}">Products</a>
+    <a href="{{ path('admin_categories') }}" class="{{ current starts with('admin_categories') ? 'active' : '' }}">Categories</a>
+    <a href="{{ path('admin_stocks') }}" class="{{ current starts with('admin_stocks') ? 'active' : '' }}">Stock</a>
+    <a href="{{ path('admin_orders') }}" class="{{ current starts with('admin_orders') ? 'active' : '' }}">Orders</a>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('admin_activity_index') }}" class="{{ current starts with('admin_activity') ? 'active' : '' }}">Activity Logs</a>
+    <a href="{{ path('admin_users_index') }}" class="{{ current starts with('admin_users') ? 'active' : '' }}">User Management</a>
+    {% endif %}
+</nav>
+    </aside>
+
+  
+    <main id="content" class="content" role="main">
+      <div class="admin-products-list" style="padding:1em;">
+           {# Title + Logout row #}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px; margin-bottom:12px; margin-left:39px; margin-right:40px;">
+            <h1 style="margin:0; font-family:'Playfair Display';">
+                Stock
+            </h1>
+
+            {% if app.user %}
+                <form method="post" action="{{ path('app_logout') }}" class="logout-form" style="margin-top:10px;">
+                    <button type="submit" class="btn-logout">Logout</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 1rem; margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:center; max-width: 480px;">
+          <input type="text" id="stockSearch" placeholder="Search stock by product name..." 
+                 style="width: calc(100% - 170px); padding: 8px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #ccc; font-family: 'Inter', sans-serif;">
+          <label for="entriesPerPage" style="margin-left: 12px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; white-space: nowrap;">Entries per page:</label>
+          <select id="entriesPerPage" style="width: 70px; padding: 6px 8px; border-radius: 6px; border: 1px solid #ccc; font-family: 'Inter', sans-serif; font-size: 14px; margin-left: 6px;">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <div class="products-table-wrapper">
+          <table class="products-table aurelia-theme-table" id="stockTable">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Edit</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+                <tr>
+                  <td>
+                    <img src="{{ asset(product.image) }}" alt="{{ product.name }}" class="prod-img-thumb">
+                  </td>
+                  <td class="stock-name">{{ product.name }}</td>
+                  <td class="stock-qty">
+                    {% if product.stocks|length > 0 %}
+                      {{ product.stocks|last.quantity }}
+                    {% else %}
+                      0
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{{ path('edit_stocks', {id: product.id}) }}" class="btn-edit-aurelia">Edit</a>
+                  </td>
+                  <td>
+                    {% if product.stocks|length > 0 %}
+                      <form method="POST" action="{{ path('stock_delete', {id: product.stocks|last.id}) }}" style="display:inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_stock' ~ (product.stocks|last.id)) }}">
+                        <button type="submit" class="btn-delete-aurelia" onclick="return confirm('Delete this stock entry?')">Delete</button>
+                      </form>
+                    {% else %}
+                      <button class="btn-delete-aurelia" disabled>Delete</button>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="stock-empty"><em>No products found</em></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div id="paginationControls" style="margin-top: 1em; display: flex; justify-content: center; gap: 12px; font-family: 'Inter', sans-serif;">
+          <button id="prevPage" class="btn-aurelia btn-small" disabled>Previous</button>
+          <span id="pageInfo" style="font-weight: 600; align-self: center;">Page 1 of 1</span>
+          <button id="nextPage" class="btn-aurelia btn-small" disabled>Next</button>
+        </div>
+      </div>
+    </main>
+
+    {# Sidebar JS: uses the same showSidebar/hideSidebar logic as index.html.twig.
+       This script is purely for sidebar behavior and kept separate so your existing
+       DOMContentLoaded pagination/search script below remains unchanged. #}
+    <script>
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const content = document.getElementById('content');
+
+        // visible on wide screens by default
+        let sidebarVisible = window.innerWidth > 900;
+
+        function showSidebar(){
+            sidebar.classList.remove('hidden');
+            overlay.classList.remove('visible');
+            content.classList.remove('full');
+            sidebarVisible = true;
+            hamburger.setAttribute('aria-expanded','true');
+        }
+        function hideSidebar(){
+            sidebar.classList.add('hidden');
+            overlay.classList.remove('visible');
+            content.classList.add('full');
+            sidebarVisible = false;
+            hamburger.setAttribute('aria-expanded','false');
+        }
+
+        // init UI according to viewport
+        if(window.innerWidth <= 900) hideSidebar(); else showSidebar();
+
+        // toggle by clicking logo button
+        hamburger.addEventListener('click', ()=>{
+            if(sidebarVisible) hideSidebar(); else showSidebar();
+        });
+
+        // clicking overlay hides (mobile)
+        overlay.addEventListener('click', hideSidebar);
+
+        // allow Escape key to close
+        document.addEventListener('keydown', (e)=>{
+            if(e.key === 'Escape') hideSidebar();
+        });
+
+        // responsive resize behavior
+        window.addEventListener('resize', ()=>{
+            if(window.innerWidth > 900) showSidebar();
+            else hideSidebar();
+        });
+    </script>
+
+    {# --- Your original functionality script (left untouched) --- #}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var editBtns = document.querySelectorAll('.stock-edit-btn');
+      var backdrop = document.getElementById('modal-stock-backdrop');
+      var closeBtn = document.getElementById('modal-stock-close');
+      var cancelBtn = document.getElementById('close-stock-btn');
+      var productSelect = document.querySelector('#stock-form select[name="product"]');
+
+      editBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var prodId = btn.getAttribute('data-product');
+          backdrop.style.display = 'flex';
+          requestAnimationFrame(() => backdrop.classList.add('visible'));
+          if(productSelect) productSelect.value = prodId;
+        });
+      });
+      function closeModal(e) {
+        if (e) e.preventDefault();
+        backdrop.classList.remove('visible');
+        setTimeout(() => backdrop.style.display = 'none', 220);
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+      if (backdrop) backdrop.addEventListener('click', function(e) {
+        if (e.target === backdrop) closeModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && backdrop.classList.contains('visible')) closeModal();
+      });
+
+      // Table Search & Pagination Logic
+      const searchInput = document.getElementById('stockSearch');
+      const table = document.getElementById('stockTable');
+      const rowsNodeList = table.tBodies[0].rows;
+      let rows = Array.from(rowsNodeList);
+
+      let currentPage = 1;
+      let rowsPerPage = parseInt(document.getElementById('entriesPerPage').value, 10);
+      let filteredRows = rows.slice();
+
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+      const pageInfo = document.getElementById('pageInfo');
+      const entriesSelect = document.getElementById('entriesPerPage');
+
+      function filterRows() {
+        const filterValue = searchInput.value.trim().toLowerCase();
+        filteredRows = rows.filter(row => {
+          const nameCell = row.querySelector('.stock-name');
+          return nameCell && nameCell.textContent.toLowerCase().includes(filterValue);
+        });
+      }
+
+      function displayRows() {
+        filterRows();
+        rows.forEach(r => r.style.display = 'none');
+        const totalPages = Math.max(Math.ceil(filteredRows.length / rowsPerPage), 1);
+        if (currentPage < 1) currentPage = 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * rowsPerPage;
+        const endIdx = startIdx + rowsPerPage;
+        for (let i = startIdx; i < endIdx && i < filteredRows.length; i++) {
+          filteredRows[i].style.display = '';
+        }
+        pageInfo.textContent = `Page ${totalPages === 0 ? 0 : currentPage} of ${totalPages}`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages || filteredRows.length === 0;
+      }
+
+      searchInput.addEventListener('input', function() {
+        currentPage = 1;
+        displayRows();
+      });
+
+      entriesSelect.addEventListener('change', function () {
+        rowsPerPage = parseInt(this.value, 10);
+        currentPage = 1;
+        displayRows();
+      });
+
+      prevPageBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          displayRows();
+        }
+      });
+
+      nextPageBtn.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+        if (currentPage < totalPages) {
+          currentPage++;
+          displayRows();
+        }
+      });
+
+      displayRows();
+    });
+    </script>
+</body>
+</html>

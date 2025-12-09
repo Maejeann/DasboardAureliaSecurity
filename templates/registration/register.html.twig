@@ -1,19 +1,172 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Aurelia Allure</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap" rel="stylesheet">
 
-{% block title %}Register{% endblock %}
+    <style>
+        body {
+            min-height: 100vh;
+            background: #fff8fc;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .login-container {
+            width: 100vw;
+            min-height:100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 4px 24px 0 #f9a8d443, 0 1.5px 8px #eec6d733;
+            width: 370px;
+            max-width:94vw;
+            padding: 32px 36px 28px 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .login-title {
+            font-family: 'Playfair Display', serif;
+            color: #F9A8D4;
+            font-size: 2em;
+            margin: 0 0 28px 0;
+        }
+        .alert-error, .alert-info {
+            width: 100%;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            padding: 12px 18px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1em;
+        }
+        .alert-error {
+            background: #ea5178;
+        }
+        .alert-info {
+            background: #f9a8d4;
+            color: #471636;
+        }
+        .fs-field {
+            margin-bottom: 17px;
+            width: 100%;
+        }
+        .fs-label {
+            font-family: 'Inter', sans-serif;
+            color: #d559aa;
+            font-weight: 600;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 7px;
+        }
+        .fs-input {
+            width: 100%;
+            font-size: 16px;
+            padding: 10px 13px;
+            border-radius: 7px;
+            border: 1.5px solid #fbeaf5;
+            background: #fff;
+            color: #222;
+            box-shadow: 0 1px 8px #f9a8d415;
+        }
+        .fs-input:focus {
+            border: 2px solid #f9a8d4;
+            outline:none;
+        }
+        .fs-button {
+            width: 100%;
+            padding: 13px 0;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #f9a8d4 90%, #eec6d7 100%);
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.12em;
+            font-weight: bold;
+            border: none;
+            box-shadow: 0 2px 8px #f9a8d432;
+            margin-top: 10px;
+            transition: background .15s;
+            cursor: pointer;
+        }
+        .fs-button:hover {
+            background: #db6ea6;
+        }
+        .fs-checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .fs-checkbox {
+            accent-color: #f9a8d4;
+            transform: scale(1.17);
+        }
+        .login-footer {
+            margin-top: 22px;
+            text-align: center;
+            color: #9a5f95;
+            font-size: 0.98em;
+        }
+        .login-footer a {
+            color: #e95fa4;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+    </style>
+</head>
 
-{% block body %}
-    <h1>Register</h1>
+<body>
 
-    {{ form_errors(registrationForm) }}
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="flash flash-{{ label }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endfor %}
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.username) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+<div class="login-container">
+    <div class="login-card">
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
-{% endblock %}
+        <h1 class="login-title">Create Account</h1>
+
+        {{ form_errors(registrationForm) }}
+
+        {{ form_start(registrationForm) }}
+
+        <div class="fs-field">
+            {{ form_label(registrationForm.username, 'Username', {'label_attr': {'class': 'fs-label'}}) }}
+            {{ form_widget(registrationForm.username, {'attr': {'class': 'fs-input'}}) }}
+        </div>
+
+        <div class="fs-field">
+            {{ form_label(registrationForm.plainPassword, 'Password', {'label_attr': {'class': 'fs-label'}}) }}
+            {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'fs-input'}}) }}
+        </div>
+
+        <div class="fs-field fs-checkbox-field">
+            {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'fs-checkbox'}}) }}
+            {{ form_label(registrationForm.agreeTerms, 'Agree to terms', {'label_attr': {'class': 'fs-label'}}) }}
+        </div>
+
+        <button type="submit" class="fs-button">Register</button>
+
+        {{ form_end(registrationForm) }}
+
+        <div class="login-footer">
+            Already have an account? <a href="{{ path('app_login') }}">Sign in</a>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
